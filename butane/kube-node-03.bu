@@ -1,0 +1,84 @@
+variant: fcos
+version: 1.7.0
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFNHSjZkN8AIspDQJ9kXYwSezOeo4M+/hfN5usWtJJDY xato@aix
+      groups:
+        - wheel
+
+storage:
+  files:
+    - path: /etc/hostname
+      mode: 0644
+      contents:
+        inline: kube-node-03.compute.internal
+
+    - path: /etc/vconsole.conf
+      mode: 0644
+      contents:
+        inline: KEYMAP=uk
+
+    - path: /etc/locale.conf
+      mode: 0644
+      contents:
+        inline: LANG=en_GB.UTF-8
+
+    - path: /etc/NetworkManager/system-connections/primary.nmconnection
+      mode: 0600
+      contents:
+        inline: |
+          [connection]
+          id=Wired connection 1
+          type=ethernet
+          interface-name=enp1s0
+
+          [ethernet]
+
+          [ipv4]
+          address1=10.78.32.6/24
+          dns=1.1.1.1;9.9.9.9;208.67.222.222;
+          gateway=10.78.32.1
+          method=manual
+
+          [ipv6]
+          addr-gen-mode=default
+          method=auto
+
+    - path: /etc/chrony.conf
+      mode: 0644
+      overwrite: true
+      contents:
+        inline: |
+          server 162.159.200.1 iburst
+          server 162.159.200.123 iburst
+          driftfile /var/lib/chrony/drift
+          makestep 1.0 3
+          rtcsync
+
+    - path: /etc/systemd/zram-generator.conf
+      mode: 0644
+      contents:
+        inline: ""
+
+    - path: /etc/sysctl.d/99-kubernetes.conf
+      mode: 0644
+      contents:
+        inline: |
+          net.ipv4.ip_forward=1
+          net.ipv6.conf.all.forwarding=1
+          net.bridge.bridge-nf-call-iptables=1
+          net.bridge.bridge-nf-call-ip6tables=1
+
+    - path: /etc/modules-load.d/k8s.conf
+      mode: 0644
+      contents:
+        inline: |
+          overlay
+          br_netfilter
+
+  links:
+    - path: /etc/localtime
+      target: ../usr/share/zoneinfo/Europe/London
+      overwrite: true
