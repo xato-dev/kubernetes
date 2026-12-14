@@ -25,6 +25,15 @@ storage:
       contents:
         inline: LANG=en_GB.UTF-8
 
+    - path: /etc/hosts
+      mode: 0644
+      append:
+        - inline: |
+            10.78.32.3  kube-api.compute.internal      kube-api
+            10.78.32.4  kube-node-01.compute.internal  kube-node-01
+            10.78.32.5  kube-node-02.compute.internal  kube-node-02
+            10.78.32.6  kube-node-03.compute.internal  kube-node-03
+
     - path: /etc/NetworkManager/system-connections/primary.nmconnection
       mode: 0600
       contents:

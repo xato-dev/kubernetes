@@ -42,6 +42,16 @@
         "mode": 420
       },
       {
+        "path": "/etc/hosts",
+        "append": [
+          {
+            "compression": "gzip",
+            "source": "data:;base64,H4sIAAAAAAAC/zI00DO30DM20jNWUMguTUrVTSzI1EvOzy0oLUnVy8wrSS3KS8xRAAOYNBdcjwlUMC8/JVXXwBCLPmRphD5TFAkj/PqMEPrMUCSM8esz5gIMAA4Gv6bcAAAA"
+          }
+        ],
+        "mode": 420
+      },
+      {
         "path": "/etc/NetworkManager/system-connections/primary.nmconnection",
         "contents": {
           "compression": "gzip",
