@@ -68,7 +68,7 @@ This grows as the project does. Every config here is what actually runs in the l
 
 | Node | Hostname | IP address |
 | :-- | :-- | :-- |
+| API    | kube-api.compute.internal     | 10.78.32.3 |
 | Node 1 | kube-node-01.compute.internal | 10.78.32.4 |
 | Node 2 | kube-node-02.compute.internal | 10.78.32.5 |
 | Node 3 | kube-node-03.compute.internal | 10.78.32.6 |
-| API endpoint (VIP) | n/a | 10.78.32.3 |
