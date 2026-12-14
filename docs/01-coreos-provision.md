@@ -46,14 +46,6 @@ sudo coreos-installer install /dev/vda \
 
 - `99-kubernetes.conf` **and** `k8s.conf`**:** enable IP forwarding and load `overlay` and `br_netfilter`, so that bridged pod traffic passes through the netfilter (iptables) rules.
 
-### Public Ignition file
-
-The Ignition files are published in a public repository, so they must never contain passwords or private keys. A public SSH key and private lab IP addresses are fine.
-
-### Rook-Ceph disks
-
-Leave the extra disks for Rook-Ceph out of the Butane config. Rook needs them raw and unpartitioned.
-
 ## Next step
 
 Continue with [Install and set up Kubernetes on Fedora CoreOS](https://app.capacities.io/267f2222-5b23-47fe-a2e4-f91a77de4753/615a7c84-d3ac-4dfe-8e99-179b42418307).
