@@ -45,7 +45,3 @@ sudo coreos-installer install /dev/vda \
 - `zram-generator.conf` **(empty):** disables CoreOS's default zram swap, because the kubelet expects swap to be off.
 
 - `99-kubernetes.conf` **and** `k8s.conf`**:** enable IP forwarding and load `overlay` and `br_netfilter`, so that bridged pod traffic passes through the netfilter (iptables) rules.
-
-## Next step
-
-Continue with [Install and set up Kubernetes on Fedora CoreOS](https://app.capacities.io/267f2222-5b23-47fe-a2e4-f91a77de4753/615a7c84-d3ac-4dfe-8e99-179b42418307).
