@@ -52,17 +52,23 @@ If any node fails, another takes over the virtual IP, and the cluster keeps runn
 ## The journey so far
 
 - [x] Run the lab on KVM/libvirt with virtio devices
-- [x] Provision Fedora CoreOS nodes declaratively with Butane and Ignition
-- [x] Install Kubernetes and CRI-O on an immutable OS
-- [x] Build a highly available API endpoint with Keepalived and HAProxy
-- [x] Bootstrap three control planes with kubeadm
-- [x] Replace kube-proxy with Cilium
+- [x] [Provision Fedora CoreOS nodes declaratively with Butane and Ignition](docs/guides/cluster/01-coreos-provision.md)
+- [x] [Build a highly available API endpoint with Keepalived and HAProxy](docs/guides/cluster/02-ha-endpoint.md)
+- [x] [Bootstrap three control planes with kubeadm on an immutable OS](docs/guides/cluster/03-cluster-bootstrap.md)
+- [x] [Replace kube-proxy with Cilium](docs/guides/cluster/04-cilium-install.md)
 - [ ] Add Rook-Ceph for replicated storage
 - [ ] Add Veeam Kasten for backup and restore
 
 ## What's in this repo
 
-This grows as the project does. Every config here is what actually runs in the lab, and every runbook in `docs/` has been tested end to end.
+Every config here is what actually runs in the lab, and every guide has been tested end to end.
+
+| Path | What it holds |
+| :-- | :-- |
+| [`docs/guides/cluster/`](docs/guides/cluster/) | Step-by-step guides to build the cluster, in order |
+| [`docs/kb/`](docs/kb/) | Reference pages the guides link to, e.g. [Ignition files](docs/kb/ignition-files.md) |
+| [`butane/`](butane/) | Butane config and generated Ignition file for each node |
+| [`ha/`](ha/) | HAProxy and Keepalived configs, plus the API health check script |
 
 ## Lab network
 
