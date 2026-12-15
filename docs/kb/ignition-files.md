@@ -1,10 +1,12 @@
 # Ignition files
 
 ## What they are
-(Butane = readable YAML you edit; Ignition = JSON CoreOS reads at first boot. Only runs once.)
+
+Butane files are readable YAML that I edit. Butane converts them to Ignition, the JSON that Fedora CoreOS reads once, at first boot, to configure the node.
 
 ## Where they live
-(butane/kube-node-0X.bu → butane/kube-node-0X.ign, one pair per node)
+
+Each node has a pair in `butane/`: `kube-node-0X.bu` (the source) and `kube-node-0X.ign` (the generated file the installer fetches).
 
 ## Change a node's config
 
