@@ -23,12 +23,7 @@
 
 4. Commit the `.bu` and `.ign` together and push.
 
-To change a node's config, see docs/guides/cluster/01-coreos-provision.md.
-
 ## Regenerate all nodes at once
 ```bash
 for f in butane/*.bu; do butane -c "$f" && butane -s -p "$f" > "${f%.bu}.ign" || echo "FAILED: $f"; done
 ```
-
-## Pin the install URL to a release
-(why: main changes; a tag never does)

@@ -16,6 +16,8 @@ KVM/libvirt VMs with virtio devices: the network interface is `enp1s0` and the i
 
 The Ignition files are already generated and published in the [xato-dev/kubernetes](https://github.com/xato-dev/kubernetes) repo, so installing a node needs no Butane step. The installer fetches the node's file straight from GitHub.
 
+To change a node's config, see [Ignition files](../../kb/ignition-files.md).
+
 ### 1. Boot the VM from the Fedora CoreOS live ISO
 
 ### 2. Install to disk with the node's Ignition file
