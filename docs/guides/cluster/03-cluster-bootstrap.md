@@ -98,9 +98,17 @@ The backends should change from DOWN to UP as each API server comes up:
 sudo journalctl -u haproxy.service -f
 ```
 
+### VIP failover
+
+Shut down the node that holds the VIP, then check on another node that it has taken over:
+
+```bash
+ip -4 addr show enp1s0 | grep 10.78.32.3
+```
+
 ## Notes
 
-- **Nodes show as `NotReady` until a CNI is installed.** With kube-proxy skipped, Cilium also provides Service routing. See [04](04-cilium.md).
+- **Nodes show as `NotReady` until a CNI is installed.** With kube-proxy skipped, Cilium also provides Service routing. See [04](04-cilium-install.md).
 - **The certificate key from `upload-certs` expires after two hours,** so generate a new join command for each node you add later.
 - **Version pinning:** the `kubernetes1.37` packages pin the minor version. Upgrading to 1.38 means swapping to the `kubernetes1.38` packages, not just running `rpm-ostree upgrade`.
 - **Never commit `admin.conf` or `~/.kube/config`.** They give full admin access to the cluster.
