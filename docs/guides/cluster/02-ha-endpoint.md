@@ -5,6 +5,8 @@ Keepalived and HAProxy give the Kubernetes API a single, highly available endpoi
 - **Keepalived** runs on all three nodes and uses VRRP to decide which node holds the virtual IP (VIP). If that node fails, the next-highest priority takes over.
 - **HAProxy** runs on all three nodes, listens on `8443` and load-balances to the API servers on `6443`. It health-checks each one on `/readyz` and stops sending traffic to any that aren't ready.
 
+For how each part works and why it's set up this way, see [HAProxy](../../kb/haproxy.md) and [Keepalived](../../kb/keepalived.md).
+
 The VIP stays up as long as any node is up, but etcd needs two of three nodes, so the cluster tolerates losing one.
 
 ## Layout
