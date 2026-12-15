@@ -11,7 +11,7 @@ The VIP stays up as long as any node is up, but etcd needs two of three nodes, s
 
 | Node | IP address | Keepalived config | State | Priority |
 | :-- | :-- | :-- | :-- | :-- |
-| keepalived   | 10.78.32.3 | n/a | n/a | n/a |
+| kube-api (VIP)| 10.78.32.3 | n/a | n/a | n/a |
 | kube-node-01 | 10.78.32.4 | `ha/keepalived-kube-node-01.conf` | MASTER | 101 |
 | kube-node-02 | 10.78.32.5 | `ha/keepalived-kube-node-02.conf` | BACKUP | 100 |
 | kube-node-03 | 10.78.32.6 | `ha/keepalived-kube-node-03.conf` | BACKUP | 99 |
