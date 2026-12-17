@@ -1,0 +1,104 @@
+{
+  "ignition": {
+    "version": "3.6.0"
+  },
+  "passwd": {
+    "users": [
+      {
+        "groups": [
+          "wheel"
+        ],
+        "name": "core",
+        "sshAuthorizedKeys": [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPMidmCJjFHLZxSciuNcLBXghG6HCskW4dUXYsPYDyIh kube-coreos-xato-dev"
+        ]
+      }
+    ]
+  },
+  "storage": {
+    "files": [
+      {
+        "path": "/etc/hostname",
+        "contents": {
+          "compression": "",
+          "source": "data:,kube-node-03.compute.internal"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/vconsole.conf",
+        "contents": {
+          "compression": "",
+          "source": "data:,KEYMAP%3Duk"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/locale.conf",
+        "contents": {
+          "compression": "",
+          "source": "data:,LANG%3Den_GB.UTF-8"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/hosts",
+        "append": [
+          {
+            "compression": "gzip",
+            "source": "data:;base64,H4sIAAAAAAAC/zI00DO30DM20jNWUMguTUrVTSzI1EvOzy0oLUnVy8wrSS3KS8xRAAOYNBdcjwlUMC8/JVXXwBCLPmRphD5TFAkj/PqMEPrMUCSM8esz5gIMAA4Gv6bcAAAA"
+          }
+        ],
+        "mode": 420
+      },
+      {
+        "path": "/etc/NetworkManager/system-connections/primary.nmconnection",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/0SNQWrDMBBF93OKXMCqpQYnxegcXRgvBs9PIohGRhq35PalCcE8ZjO8z5uWoorFUtGZksTvVCGH/XnwZI8VEXZDVRglNdQLL+iUMyJ09a0nmt7CTDSl9ec4E4tUtOaj793p7D6DGz7CkURb9O7J+OWejKE/u+HkQgj/N9KVDb/82JeeMuxWJGbWje+vxvBqdFdol4sgCi683e3t8maF/gYAYmcKneEAAAA="
+        },
+        "mode": 384
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/chrony.conf",
+        "contents": {
+          "compression": "",
+          "source": "data:,server%20162.159.200.1%20iburst%0Aserver%20162.159.200.123%20iburst%0Adriftfile%20%2Fvar%2Flib%2Fchrony%2Fdrift%0Amakestep%201.0%203%0Artcsync%0A"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/systemd/zram-generator.conf",
+        "contents": {
+          "compression": "",
+          "source": "data:,"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/sysctl.d/99-kubernetes.conf",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/8pLLdHLLCgz0cssiE/LLypPLEqxNeSCiprpJefnpekl5uToQeUy89Kh0klFmSnpqVBKNy9NNzkxJ0c3s6AkMSkntZiAIjO4KsAAshRXNIAAAAA="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/modules-load.d/k8s.conf",
+        "contents": {
+          "compression": "",
+          "source": "data:,overlay%0Abr_netfilter%0A"
+        },
+        "mode": 420
+      }
+    ],
+    "links": [
+      {
+        "overwrite": true,
+        "path": "/etc/localtime",
+        "target": "../usr/share/zoneinfo/Europe/London"
+      }
+    ]
+  }
+}
