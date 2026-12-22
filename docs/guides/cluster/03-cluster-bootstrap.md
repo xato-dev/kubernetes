@@ -54,7 +54,7 @@ sudo systemctl enable kubelet.service
 ### Do a dry run
 
 ```bash
-sudo kubeadm init --pod-network-cidr "10.244.0.0/16" --control-plane-endpoint "kube-api.compute.internal:8443" --skip-phases=addon/kube-proxy --upload-certs --dry-run
+sudo kubeadm init --pod-network-cidr "10.244.0.0/16" --control-plane-endpoint "kube-api.compute.internal:8443" --skip-phases=addon/kube-proxy --apiserver-cert-extra-sans "10.78.32.3" --upload-certs --dry-run
 ```
 
 ### Initialise the cluster
@@ -62,7 +62,7 @@ sudo kubeadm init --pod-network-cidr "10.244.0.0/16" --control-plane-endpoint "k
 If the dry run shows no errors:
 
 ```bash
-sudo kubeadm init --pod-network-cidr "10.244.0.0/16" --control-plane-endpoint "kube-api.compute.internal:8443" --skip-phases=addon/kube-proxy --upload-certs
+sudo kubeadm init --pod-network-cidr "10.244.0.0/16" --control-plane-endpoint "kube-api.compute.internal:8443" --skip-phases=addon/kube-proxy --apiserver-cert-extra-sans "10.78.32.3" --upload-certs
 ```
 
 ### Configure kubeconfig
