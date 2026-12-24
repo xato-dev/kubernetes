@@ -1,0 +1,5 @@
+# Fedora CoreOS enforces SELinux, which stops the Ceph pods' init containers
+# from changing ownership of their data in /var/lib/rook on the host (the mons
+# crash-loop on the chown step). Running the Ceph pods as privileged lets them
+# write to these hostPath directories.
+hostpathRequiresPrivileged: true

@@ -6,17 +6,22 @@ Rook runs Ceph inside the cluster to give it replicated block storage. Every nod
 | :-- | :-- |
 | Charts | `rook-ceph` (operator) and `rook-ceph-cluster`, from `https://charts.rook.io/release` |
 | Version | v1.21.5 |
-| Values | [`rook/cluster-values.yaml`](../rook/cluster-values.yaml) |
+| Operator values | [`rook/operator-values.yaml`](../rook/operator-values.yaml) |
+| Cluster values | [`rook/cluster-values.yaml`](../rook/cluster-values.yaml) |
 | Ceph disks | `/dev/vdb`, `/dev/vdc` and `/dev/vdd` on each node (9 OSDs in total) |
 | StorageClass | `ceph-block` (the default) |
 
 ## What the values set
 
+Operator:
+
+- **Privileged Ceph pods:** Fedora CoreOS enforces SELinux, which stops the Ceph pods from changing ownership of their data in `/var/lib/rook` on the host. Without this, the mons crash-loop on their `chown` init container.
+
+Cluster:
+
 - **Disks:** Ceph uses only `/dev/vdb`, `/dev/vdc` and `/dev/vdd` on each node, with one OSD per disk. The OS disk (`/dev/vda`) is never touched.
 - **Block storage only:** one pool that keeps 3 copies of the data, one on each node, with the `ceph-block` StorageClass. The chart's shared filesystem and object store are turned off.
 - **Toolbox:** a pod with the `ceph` command, for checking the cluster's health.
-
-The operator uses the chart's defaults, so it has no values file.
 
 ## Before you start
 
@@ -36,7 +41,8 @@ helm repo update
 helm install rook-ceph rook-release/rook-ceph \
     --version v1.21.5 \
     --namespace rook-ceph \
-    --create-namespace
+    --create-namespace \
+    --values https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/rook/operator-values.yaml
 ```
 
 Wait for the operator to be `Running`:
@@ -101,7 +107,9 @@ Upgrade the operator first, then the cluster chart, using the same version for b
 
 ```bash
 helm repo update
-helm upgrade rook-ceph rook-release/rook-ceph --version <new version> --namespace rook-ceph
+helm upgrade rook-ceph rook-release/rook-ceph --version <new version> \
+    --namespace rook-ceph \
+    --values https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/rook/operator-values.yaml
 helm upgrade rook-ceph-cluster rook-release/rook-ceph-cluster --version <new version> \
     --namespace rook-ceph \
     --values https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/rook/cluster-values.yaml
