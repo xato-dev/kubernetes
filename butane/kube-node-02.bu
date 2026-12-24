@@ -87,6 +87,19 @@ storage:
           overlay
           br_netfilter
 
+    - path: /etc/zincaati/config.d/55-update-config.toml
+      mode: 0644
+      contents:
+        inline: |
+            [updates]
+            strategy = "periodic"
+            [updates.periodic]
+            time_zone = "Europe/London"
+            [[updates.periodic.window]]
+            days = [ "Mon"]
+            start_time = "02:00"
+            length_minutes = 60
+
   links:
     - path: /etc/localtime
       target: ../usr/share/zoneinfo/Europe/London
