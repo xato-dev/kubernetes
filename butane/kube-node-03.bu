@@ -96,7 +96,7 @@ storage:
             [updates.periodic]
             time_zone = "Europe/London"
             [[updates.periodic.window]]
-            days = [ "Mon"]
+            days = [ "Fri"]
             start_time = "02:00"
             length_minutes = 60
 
