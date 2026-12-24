@@ -87,7 +87,7 @@ storage:
           overlay
           br_netfilter
 
-    - path: /etc/zincaati/config.d/55-update-config.toml
+    - path: /etc/zincati/config.d/55-update-config.toml
       mode: 0644
       contents:
         inline: |
