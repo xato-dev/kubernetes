@@ -1,0 +1,31 @@
+# Kubernetes homelab
+
+A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node is a control plane, and the API is served through a virtual IP that any node can hold.
+
+## Layout
+
+| Node | Hostname | IP address |
+| :-- | :-- | :-- |
+| API endpoint (VIP) | kube-api.compute.internal | 10.78.32.3 |
+| Node 1 | kube-node-01.compute.internal | 10.78.32.4 |
+| Node 2 | kube-node-02.compute.internal | 10.78.32.5 |
+| Node 3 | kube-node-03.compute.internal | 10.78.32.6 |
+
+- KVM/libvirt VMs, network interface `enp1s0`, install disk `/dev/vda`, gateway `10.78.32.1`
+- API endpoint: `kube-api.compute.internal:8443`
+
+## Repo contents
+
+| Path | What it is |
+| :-- | :-- |
+| `butane/` | Each node's Butane config (`.bu`) and the Ignition file generated from it (`.ign`) |
+| `ha/` | HAProxy and keepalived configs for the API endpoint |
+| `docs/` | Step-by-step guides |
+
+## Steps
+
+1. [Provision the nodes](docs/01-provision-nodes.md)
+2. [Build the HA API endpoint](docs/02-ha-endpoint.md)
+3. [Bootstrap the cluster](docs/03-bootstrap-cluster.md)
+
+Maintenance: [Change a config](docs/04-change-a-config.md)

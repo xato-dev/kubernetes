@@ -1,0 +1,80 @@
+# 3. Bootstrap the cluster
+
+Initialises the first control plane on node 1, then joins nodes 2 and 3 as control planes.
+
+| Setting | Value |
+| :-- | :-- |
+| Kubernetes | 1.37 |
+| Container runtime | CRI-O 1.37 |
+| Control-plane endpoint | `kube-api.compute.internal:8443` |
+| Pod network CIDR | `10.244.0.0/16` |
+| kube-proxy | Skipped (to be replaced by Cilium) |
+
+## Start the runtime (all nodes)
+
+```bash
+sudo systemctl enable --now crio.service
+sudo systemctl enable kubelet.service
+```
+
+The kubelet is only enabled, not started. It restarts in a loop until `kubeadm` gives it a config, which is expected.
+
+## Initialise the first control plane (node 1)
+
+Do a dry run first:
+
+```bash
+sudo kubeadm init \
+    --control-plane-endpoint "kube-api.compute.internal:8443" \
+    --apiserver-cert-extra-sans "10.78.32.3" \
+    --pod-network-cidr "10.244.0.0/16" \
+    --skip-phases=addon/kube-proxy \
+    --upload-certs \
+    --dry-run
+```
+
+If it shows no errors, run it again without `--dry-run`.
+
+The VIP comes up a few seconds after node 1's API server starts, so `kubeadm` may pause briefly while it waits for the endpoint.
+
+Then set up `kubectl`:
+
+```bash
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+kubectl get nodes
+```
+
+## Join nodes 2 and 3
+
+On node 1, print a control-plane join command:
+
+```bash
+sudo kubeadm token create --print-join-command \
+    --certificate-key $(sudo kubeadm init phase upload-certs --upload-certs | tail -1)
+```
+
+The printed command ends with `--control-plane --certificate-key <key>`. If it doesn't, the node would join as a worker, so don't run it.
+
+Run the printed command with `sudo` on node 2, then on node 3.
+
+The certificate key expires after two hours, so print a new command if you join a node later.
+
+## Check it
+
+All three nodes should be listed. They show `NotReady` until a CNI (Cilium) is installed.
+
+```bash
+kubectl get nodes
+```
+
+One node should now hold the VIP. Run this on each node; exactly one should print the address:
+
+```bash
+ip -4 addr show enp1s0 | grep 10.78.32.3
+```
+
+Test failover by shutting down the node with the VIP, then check that another node has taken it.
+
+**Never commit `admin.conf` or `~/.kube/config`.** They give full admin access to the cluster.
