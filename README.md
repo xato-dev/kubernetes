@@ -1,4 +1,4 @@
-# Kubernetes homelab
+# Kubernetes HomeLab
 
 A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node is a control plane, and the API is served through a virtual IP that any node can hold.
 
