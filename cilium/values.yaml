@@ -1,0 +1,9 @@
+# Cilium replaces kube-proxy, so it must reach the API server directly.
+# Use the VIP address, not the hostname: cluster DNS isn't running yet.
+kubeProxyReplacement: true
+k8sServiceHost: 10.78.32.3
+k8sServicePort: 8443
+
+# Use the pod CIDR each node gets from Kubernetes (from --pod-network-cidr 10.244.0.0/16).
+ipam:
+  mode: kubernetes
