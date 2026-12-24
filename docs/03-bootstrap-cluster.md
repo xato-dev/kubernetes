@@ -61,9 +61,19 @@ Run the printed command with `sudo` on node 2, then on node 3.
 
 The certificate key expires after two hours, so print a new command if you join a node later.
 
+## Allow workloads on the control planes
+
+All three nodes are control planes, and control planes are tainted so that ordinary workloads don't run on them. With no worker nodes, nothing you deploy would be scheduled. Remove the taint from all nodes:
+
+```bash
+kubectl taint nodes --all node-role.kubernetes.io/control-plane:NoSchedule-
+```
+
+System pods such as Cilium and CoreDNS tolerate the taint, so this only affects your own workloads.
+
 ## Check it
 
-All three nodes should be listed. They show `NotReady` until a CNI (Cilium) is installed.
+All three nodes should be listed. They show `NotReady` until Cilium is installed in [step 4](04-install-cilium.md).
 
 ```bash
 kubectl get nodes
