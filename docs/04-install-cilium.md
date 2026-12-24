@@ -16,20 +16,11 @@ Cilium is the cluster's network (CNI). It also replaces kube-proxy, which was sk
 
 ## Install it (node 1)
 
-Download the values file:
-
-```bash
-curl -fsSL -o cilium-values.yaml \
-    https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/cilium/values.yaml
-```
-
-Install the chart:
-
 ```bash
 helm install cilium oci://quay.io/cilium/charts/cilium \
     --version 1.20.6 \
     --namespace kube-system \
-    --values cilium-values.yaml
+    --values https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/cilium/values.yaml
 ```
 
 ## Check it
@@ -61,7 +52,7 @@ Change the version and run `helm upgrade` with the same values file:
 helm upgrade cilium oci://quay.io/cilium/charts/cilium \
     --version <new version> \
     --namespace kube-system \
-    --values cilium-values.yaml
+    --values https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/cilium/values.yaml
 ```
 
 Read the Cilium upgrade notes first, and upgrade one minor version at a time.

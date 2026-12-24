@@ -1,0 +1,18 @@
+# Adds a pod with the ceph CLI, for checking the cluster's health.
+toolbox:
+  enabled: true
+
+cephClusterSpec:
+  storage:
+    # Use every node, but only the three disks added for Ceph (/dev/vdb, vdc, vdd),
+    # giving one OSD per disk: 3 per node, 9 in total.
+    # The OS disk (/dev/vda) is never touched.
+    useAllNodes: true
+    useAllDevices: false
+    deviceFilter: "^vd[b-d]$"
+
+# Block storage only. This keeps the chart's default block pool (3 copies, one
+# per node) and its default StorageClass, ceph-block, and turns off the shared
+# filesystem and object store the chart would otherwise create.
+cephFileSystems: []
+cephObjectStores: []
