@@ -20,6 +20,7 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 | :-- | :-- |
 | `butane/` | Each node's Butane config (`.bu`) and the Ignition file generated from it (`.ign`) |
 | `ha/` | HAProxy and keepalived configs for the API endpoint |
+| `kubeadm/` | kubeadm config for bootstrapping the cluster |
 | `cilium/` | Helm values for Cilium |
 | `rook/` | Helm values for the Rook-Ceph operator and cluster |
 | `docs/` | Step-by-step guides |

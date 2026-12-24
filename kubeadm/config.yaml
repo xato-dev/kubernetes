@@ -1,0 +1,21 @@
+# kubeadm settings for bootstrapping the first control plane (node 1).
+# Use with: curl -fsSL <raw URL of this file> | sudo kubeadm init --config /dev/stdin --upload-certs
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+# Cilium replaces kube-proxy, so don't install it.
+skipPhases:
+  - addon/kube-proxy
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+# Match the installed kubeadm: check with `kubeadm version -o short`.
+kubernetesVersion: v1.37.4
+# The HA endpoint: keepalived VIP + HAProxy on every node.
+controlPlaneEndpoint: kube-api.compute.internal:8443
+apiServer:
+  # Add the VIP's IP to the API server certificate, so Cilium can connect
+  # by IP before cluster DNS is running.
+  certSANs:
+    - 10.78.32.3
+networking:
+  podSubnet: 10.244.0.0/16
