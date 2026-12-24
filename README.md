@@ -20,6 +20,7 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 | :-- | :-- |
 | `butane/` | Each node's Butane config (`.bu`) and the Ignition file generated from it (`.ign`) |
 | `ha/` | HAProxy and keepalived configs for the API endpoint |
+| `cilium/` | Helm values for Cilium |
 | `docs/` | Step-by-step guides |
 
 ## Steps
@@ -27,5 +28,4 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 1. [Provision the nodes](docs/01-provision-nodes.md)
 2. [Build the HA API endpoint](docs/02-ha-endpoint.md)
 3. [Bootstrap the cluster](docs/03-bootstrap-cluster.md)
-
-Maintenance: [Change a config](docs/04-change-a-config.md)
+4. [Install Cilium](docs/04-install-cilium.md)
