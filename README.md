@@ -31,3 +31,9 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 3. [Bootstrap the cluster](docs/03-bootstrap-cluster.md)
 4. [Install Cilium](docs/04-install-cilium.md)
 5. [Install Rook-Ceph](docs/05-install-rook-ceph.md)
+
+## Knowledge base
+
+Known issues and their solutions:
+
+- [Rook-Ceph mon pods in CrashLoopBackOff on the `chown-container-data-dir` init container](docs/kb/rook-ceph-mon-crashloop-chown.md)
