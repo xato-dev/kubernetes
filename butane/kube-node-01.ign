@@ -91,6 +91,14 @@
           "source": "data:,overlay%0Abr_netfilter%0A"
         },
         "mode": 420
+      },
+      {
+        "path": "/etc/zincati/config.d/55-update-config.toml",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/2TNMQrDMAyF4V2nMDpAajp0KGTs1p7AGGNqkRoaydgyIT198ZApq/TxP9dLikrNQ9MalZbdzAYL1SwpvxGO/3ScPGheKfyEachHr1Lo8hROwgju5Kctc5LNe0hxb2Y2zuBLGMdgrBpGbYTs9W4twpd40U9YM3elwW8W/gMAcBh9kqQAAAA="
+        },
+        "mode": 420
       }
     ],
     "links": [
