@@ -5,6 +5,7 @@ Rook runs Ceph inside the cluster to give it replicated block storage. Every nod
 | Setting | Value |
 | :-- | :-- |
 | Charts | `rook-ceph` (operator) and `rook-ceph-cluster`, from `https://charts.rook.io/release` |
+| CSI drivers chart | `ceph-csi-drivers` 1.1.1, from `https://ceph.github.io/ceph-csi-operator` |
 | Version | v1.21.5 |
 | Operator values | [`rook/operator-values.yaml`](../rook/operator-values.yaml) |
 | Cluster values | [`rook/cluster-values.yaml`](../rook/cluster-values.yaml) |
@@ -50,6 +51,29 @@ Wait for the operator to be `Running`:
 ```bash
 kubectl -n rook-ceph get pods -l app=rook-ceph-operator
 ```
+
+## Install the CSI drivers (node 1)
+
+The CSI drivers are what create and mount volumes on Ceph. From Rook v1.21 they come from a separate chart, `ceph-csi-drivers`, which needs Rook's recommended values file. Without it, every PVC on `ceph-block` stays `Pending`.
+
+The chart version matches the `ceph-csi-operator` chart that Rook v1.21.5 installs (1.1.1).
+
+```bash
+helm repo add ceph-csi-operator https://ceph.github.io/ceph-csi-operator
+helm repo update
+helm install ceph-csi-drivers ceph-csi-operator/ceph-csi-drivers \
+    --version 1.1.1 \
+    --namespace rook-ceph \
+    --values https://raw.githubusercontent.com/rook/rook/v1.21.5/deploy/charts/ceph-csi-drivers/values.yaml
+```
+
+Check that both drivers are registered:
+
+```bash
+kubectl get csidriver
+```
+
+`rook-ceph.rbd.csi.ceph.com` and `rook-ceph.cephfs.csi.ceph.com` should be listed.
 
 ## Create the Ceph cluster (node 1)
 
@@ -114,5 +138,7 @@ helm upgrade rook-ceph-cluster rook-release/rook-ceph-cluster --version <new ver
     --namespace rook-ceph \
     --values https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/rook/cluster-values.yaml
 ```
+
+After a Rook upgrade, also upgrade `ceph-csi-drivers`, using Rook's values file for the new version and the chart version that matches the `ceph-csi-operator` chart the new Rook installs.
 
 Read the Rook upgrade guide first, and upgrade one minor version at a time.

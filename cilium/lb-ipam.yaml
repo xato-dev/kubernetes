@@ -1,0 +1,22 @@
+# Addresses for LoadBalancer Services, including Gateways.
+# 10.78.32.25-75 is outside the libvirt network's DHCP range (.100-.254) and
+# clear of the gateway (.1), the API VIP (.3) and the nodes (.4-.6).
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: default-pool
+spec:
+  blocks:
+  - start: 10.78.32.25
+    stop: 10.78.32.75
+---
+# Announce LoadBalancer IPs over ARP on the nodes' network interface. One
+# node at a time answers for each IP, and another takes over if it fails.
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: default-l2-policy
+spec:
+  interfaces:
+  - ^enp1s0$
+  loadBalancerIPs: true

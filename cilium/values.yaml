@@ -7,3 +7,19 @@ k8sServicePort: 8443
 # Use the pod CIDR each node gets from Kubernetes (from --pod-network-cidr 10.244.0.0/16).
 ipam:
   mode: kubernetes
+
+# Answer ARP requests for LoadBalancer IPs, so they're reachable on the node
+# network (10.78.32.0/24). Which IPs and interfaces are set in lb-ipam.yaml.
+l2announcements:
+  enabled: true
+
+# L2 announcements use Kubernetes leases, which add API traffic. The defaults
+# (5 QPS, bursts of 10) are too low for them, so raise the agent's limits.
+k8sClientRateLimit:
+  qps: 20
+  burst: 40
+
+# Gateway API support. The Gateway API CRDs must be installed before this is
+# turned on (see docs/04-install-cilium.md).
+gatewayAPI:
+  enabled: true

@@ -23,6 +23,7 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 | `kubeadm/` | kubeadm config for bootstrapping the cluster |
 | `cilium/` | Helm values for Cilium |
 | `rook/` | Helm values for the Rook-Ceph operator and cluster |
+| `kasten/` | Veeam Kasten R2 location profile and etcd Blueprint |
 | `docs/` | Step-by-step guides |
 
 ## Steps
@@ -32,9 +33,11 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 3. [Bootstrap the cluster](docs/03-bootstrap-cluster.md)
 4. [Install Cilium](docs/04-install-cilium.md)
 5. [Install Rook-Ceph](docs/05-install-rook-ceph.md)
+6. [Install Veeam Kasten](docs/06-install-kasten.md)
 
 ## Knowledge base
 
 Known issues and their solutions:
 
 - [Rook-Ceph mon pods in CrashLoopBackOff on the `chown-container-data-dir` init container](docs/kb/rook-ceph-mon-crashloop-chown.md)
+- [PVCs on Rook-Ceph stay Pending: pods fail with "pod has unbound immediate PersistentVolumeClaims"](docs/kb/rook-ceph-pvc-pending-no-csi-driver.md)
