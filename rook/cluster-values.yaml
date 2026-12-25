@@ -16,3 +16,10 @@ cephClusterSpec:
 # filesystem and object store the chart would otherwise create.
 cephFileSystems: []
 cephObjectStores: []
+
+# A VolumeSnapshotClass for ceph-block volumes, so Veeam Kasten can snapshot
+# them. Needs the CSI snapshot CRDs and snapshot-controller installed first.
+cephBlockPoolsVolumeSnapshotClass:
+  enabled: true
+  annotations:
+    k10.kasten.io/is-snapshot-class: "true"
