@@ -11,7 +11,7 @@ Cilium is the cluster's network (CNI). It also replaces kube-proxy, which was sk
 ## What the values set
 
 - `kubeProxyReplacement: true`: Cilium handles Service traffic instead of kube-proxy.
-- `k8sServiceHost` / `k8sServicePort`: Cilium connects to the API through the VIP (`10.78.32.3:8443`). This uses the IP, not the hostname, because cluster DNS isn't running until Cilium is. The VIP is in the API server certificate because of `--apiserver-cert-extra-sans` at bootstrap.
+- `k8sServiceHost` / `k8sServicePort`: Cilium connects to the API through the VIP (`10.78.32.3:8443`). This uses the IP, not the hostname, because cluster DNS isn't running until Cilium is. The VIP is in the API server certificate because of `certSANs` in the [kubeadm config](../kubeadm/config.yaml).
 - `ipam.mode: kubernetes`: each node's pods get addresses from the range Kubernetes gave that node, out of the `10.244.0.0/16` pod CIDR.
 
 ## Install it (node 1)

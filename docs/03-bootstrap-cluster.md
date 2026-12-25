@@ -9,7 +9,7 @@ Initialises the first control plane on node 1, then joins nodes 2 and 3 as contr
 | Control-plane endpoint | `kube-api.compute.internal:8443` |
 | Pod network CIDR | `10.244.0.0/16` |
 | kube-proxy | Skipped (to be replaced by Cilium) |
-| kubeadm config | [`kubeadm/cluster-config.yaml`](../kubeadm/cluster-config.yaml) |
+| kubeadm config | [`kubeadm/config.yaml`](../kubeadm/config.yaml) |
 
 ## Start the runtime (all nodes)
 
@@ -24,18 +24,18 @@ The kubelet is only enabled, not started. It restarts in a loop until `kubeadm` 
 
 The kubeadm config is read straight from this repo. `kubeadm` can't read a URL, so `curl` downloads it and pipes it in.
 
-Check that `kubernetesVersion` in the repo's config matches the installed kubeadm. If it doesn't, update [`kubeadm/cluster-config.yaml`](../kubeadm/cluster-config.yaml) in the repo and push it first:
+Check that `kubernetesVersion` in the repo's config matches the installed kubeadm. If it doesn't, update [`kubeadm/config.yaml`](../kubeadm/config.yaml) in the repo and push it first:
 
 ```bash
 kubeadm version -o short
-curl -fsSL https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/kubeadm/cluster-config.yaml \
+curl -fsSL https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/kubeadm/config.yaml \
     | grep kubernetesVersion
 ```
 
 Do a dry run first:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/kubeadm/cluster-config.yaml \
+curl -fsSL https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/kubeadm/config.yaml \
     | sudo kubeadm init --config /dev/stdin --upload-certs --dry-run
 ```
 
