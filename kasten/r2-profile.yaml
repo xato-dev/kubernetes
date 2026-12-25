@@ -1,0 +1,27 @@
+# Veeam Kasten location profile for the Cloudflare R2 bucket. R2 is
+# S3-compatible: its endpoint includes your Cloudflare account ID, and its
+# region is always "auto".
+#
+# The R2 credentials are in the k10-r2-secret Secret, which is created from
+# the command line so they're never stored in git (see docs/06-install-kasten.md).
+apiVersion: config.kio.kasten.io/v1alpha1
+kind: Profile
+metadata:
+  name: cloudflare-r2
+  namespace: kasten-io
+spec:
+  type: Location
+  locationSpec:
+    type: ObjectStore
+    credential:
+      secretType: AwsAccessKey
+      secret:
+        apiVersion: v1
+        kind: Secret
+        name: k10-r2-secret
+        namespace: kasten-io
+    objectStore:
+      objectStoreType: S3
+      name: kasten-etcd-backup-cluster
+      region: auto
+      endpoint: https://193a9eb02fddc8625ae0aaacc253a9cf.r2.cloudflarestorage.com

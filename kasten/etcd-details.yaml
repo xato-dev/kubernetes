@@ -1,0 +1,26 @@
+# The object Kasten backs up to trigger etcd-blueprint. It only holds file
+# paths on the control-plane nodes and etcd's address, not the certificates
+# themselves, so it's safe to keep in git.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: etcd-backup
+  labels:
+    # The backup pod uses the host network and reads files on the host.
+    pod-security.kubernetes.io/enforce: privileged
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: etcd-details
+  namespace: etcd-backup
+  labels:
+    include: "true"
+  annotations:
+    kanister.kasten.io/blueprint: etcd-blueprint
+type: Opaque
+stringData:
+  endpoints: https://127.0.0.1:2379
+  cacert: /etc/kubernetes/pki/etcd/ca.crt
+  cert: /etc/kubernetes/pki/etcd/healthcheck-client.crt
+  key: /etc/kubernetes/pki/etcd/healthcheck-client.key

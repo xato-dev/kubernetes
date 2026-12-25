@@ -1,0 +1,120 @@
+# Backs up etcd with Veeam Kasten, for kubeadm clusters whose etcd image has
+# no shell (Kubernetes 1.37 runs registry.k8s.io/etcd:3.7.0-0, which only has
+# etcd, etcdctl and etcdutl).
+#
+# Based on Kasten's etcd Blueprint for kubeadm, which runs `sh`, `tar` and
+# `rm` inside the etcd pod. This version runs nothing inside the etcd pod.
+# Instead, one pod on a control-plane node has two containers:
+#   - background: runs etcdctl from the etcd image, over the host network,
+#     and saves the snapshot to a shared folder.
+#   - output: waits for the snapshot, then compresses it and uploads it to
+#     the policy's location profile.
+#
+# The Blueprint acts on the etcd-details Secret (see etcd-details.yaml).
+apiVersion: cr.kanister.io/v1alpha1
+kind: Blueprint
+metadata:
+  name: etcd-blueprint
+  namespace: kasten-io
+actions:
+  backup:
+    outputArtifacts:
+      cloudObject:
+        keyValue:
+          backupLocation: "{{ .Phases.snapshotAndUpload.Output.backupLocation }}"
+    phases:
+    - func: MultiContainerRun
+      name: snapshotAndUpload
+      args:
+        # The shared folder (/tmp) is held in memory and deleted with the pod.
+        sharedVolumeMedium: Memory
+
+        podOverride:
+          # Reach etcd on 127.0.0.1:2379, on whichever control-plane node
+          # the pod runs on.
+          hostNetwork: true
+          dnsPolicy: ClusterFirstWithHostNet
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ""
+          tolerations:
+          - key: node-role.kubernetes.io/control-plane
+            operator: Exists
+            effect: NoSchedule
+          # Fedora CoreOS enforces SELinux, which stops containers reading
+          # the etcd certificates on the host. spc_t lifts that for this pod
+          # without changing the files' labels.
+          securityContext:
+            seLinuxOptions:
+              type: spc_t
+          volumes:
+          - name: etcd-certs
+            hostPath:
+              path: /etc/kubernetes/pki/etcd
+              type: Directory
+          # Only the etcdctl container gets the certificates, read-only.
+          containers:
+          - name: background
+            volumeMounts:
+            - name: etcd-certs
+              mountPath: /etc/kubernetes/pki/etcd
+              readOnly: true
+
+        # The etcd image has no shell, so etcdctl is run directly. It saves
+        # to etcd-backup.db.part first, and only renames it to
+        # etcd-backup.db once the snapshot is complete.
+        backgroundImage: registry.k8s.io/etcd:3.7.0-0
+        backgroundCommand:
+          - etcdctl
+          - --endpoints={{ index .Object.data "endpoints" | toString | b64dec }}
+          - --cacert={{ index .Object.data "cacert" | toString | b64dec }}
+          - --cert={{ index .Object.data "cert" | toString | b64dec }}
+          - --key={{ index .Object.data "key" | toString | b64dec }}
+          - snapshot
+          - save
+          - /tmp/etcd-backup.db
+
+        outputImage: '{{if index .Options "kanisterImage" }} {{- .Options.kanisterImage -}} {{else -}} ghcr.io/kanisterio/kanister-tools:0.121.0 {{- end}}'
+        outputCommand:
+          - bash
+          - -o
+          - errexit
+          - -o
+          - pipefail
+          - -c
+          - |
+            # Wait up to 5 minutes for the finished snapshot. If etcdctl
+            # fails, the file never appears and the backup fails here.
+            for i in $(seq 1 300); do
+              [ -f /tmp/etcd-backup.db ] && break
+              sleep 1
+            done
+            if [ ! -f /tmp/etcd-backup.db ]; then
+              echo "No etcd snapshot after 5 minutes. Check the background container's logs." >&2
+              exit 1
+            fi
+
+            BACKUP_LOCATION=etcd_backups/{{ .Object.metadata.namespace }}/{{ toDate "2006-01-02T15:04:05.999999999Z07:00" .Time | date "2006-01-02T15:04:05Z07:00" }}/etcd-backup.db.gz
+
+            gzip -c /tmp/etcd-backup.db | kando location push --profile '{{ toJson .Profile }}' --path "$BACKUP_LOCATION" -
+            kando output backupLocation "$BACKUP_LOCATION"
+
+  # Unchanged from Kasten's Blueprint: removes the snapshot from the location
+  # profile when Kasten deletes the restore point.
+  delete:
+    inputArtifactNames:
+    - cloudObject
+    phases:
+    - func: KubeTask
+      name: deleteFromObjectStore
+      args:
+        namespace: "{{ .Namespace.Name }}"
+        image: '{{if index .Options "kanisterImage" }} {{- .Options.kanisterImage -}} {{else -}} ghcr.io/kanisterio/kanister-tools:0.121.0 {{- end}}'
+        command:
+        - bash
+        - -o
+        - errexit
+        - -o
+        - pipefail
+        - -c
+        - |
+          kando location delete --profile '{{ toJson .Profile }}' --path '{{ .ArtifactsIn.cloudObject.KeyValue.backupLocation }}'
