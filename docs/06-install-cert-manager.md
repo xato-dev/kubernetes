@@ -73,22 +73,23 @@ kubectl -n gateways get gateway main
 
 Each app's name has to resolve to the Gateway's address. The certificate doesn't depend on this: DNS-01 only needs the TXT records cert-manager creates in Cloudflare.
 
-**For testing, this cluster uses `/etc/hosts`** on the machine that opens the dashboard:
+**This cluster uses a DNS record in Cloudflare** for each app: an `A` record pointing at the Gateway's address, set to **DNS only** (not proxied). Cloudflare can't proxy to a private address. The record is public, but the address is private, so the app is still only reachable from the home network, or over Tailscale.
+
+| Name | Type | Content | Proxy |
+| :-- | :-- | :-- | :-- |
+| `kasten.home.xato.dev` | `A` | `10.78.32.25` (the Gateway's address) | DNS only |
+
+**To test before adding the record,** put the name in `/etc/hosts` on the machine that opens the app:
 
 ```text
 10.78.32.25  kasten.home.xato.dev
 ```
 
-**For production, use proper DNS instead,** so every machine finds the apps without editing its own hosts file. Either:
+Remove the line once the record exists. Otherwise it overrides DNS, and goes stale if the Gateway's address changes.
 
-- **Add a DNS record in Cloudflare:** an `A` record pointing at the Gateway's address, set to **DNS only** (not proxied). Cloudflare can't proxy to a private address. The record is public, but the address is private, so the app is still only reachable from the network.
-- **Use a Cloudflare Tunnel (a future step),** for apps that should be reachable from the internet.
+**For apps that should be reachable from the internet,** use a Cloudflare Tunnel instead (a future step).
 
-| Name | Type | Content |
-| :-- | :-- | :-- |
-| `kasten.home.xato.dev` | `A` | The Gateway's address |
-
-**Kasten stays internal.** It isn't exposed to the internet, through a tunnel or otherwise: anyone who reaches the dashboard can change or delete backups. For access from outside the home network, the plan is Tailscale. It routes to the Gateway's address, and the browser still gets the Gateway's trusted certificate, so access is private and still uses TLS.
+**Kasten stays internal.** It isn't exposed to the internet, through a tunnel or otherwise: anyone who reaches the dashboard can change or delete backups. For access from outside the home network, it's reached over Tailscale (see [step 8](08-install-tailscale.md)). The tailnet routes to the Gateway's address, and the browser still gets the Gateway's trusted certificate, so access is private and still uses TLS.
 
 ## Check it
 

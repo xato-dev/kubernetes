@@ -1,0 +1,13 @@
+# CRI-O on Fedora CoreOS refuses short image names such as
+# "tailscale/k8s-operator" ("short name mode is enforcing"), because they
+# don't say which registry to pull from. Give the full names instead.
+operatorConfig:
+  image:
+    repository: docker.io/tailscale/k8s-operator
+proxyConfig:
+  image:
+    repository: docker.io/tailscale/tailscale
+
+# The OAuth client's ID and secret aren't set here, so they stay out of git.
+# They're in the operator-oauth Secret, created with kubectl before the
+# install (see docs/08-install-tailscale.md).

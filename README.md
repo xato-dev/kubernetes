@@ -19,6 +19,7 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 - LoadBalancer IP pool `10.78.32.25`–`10.78.32.75` (Cilium L2 announcements)
 - Shared Gateway on `10.78.32.25`, serving apps over HTTPS under `*.home.xato.dev`
 - Kasten dashboard: `https://kasten.home.xato.dev/` (internal only)
+- Remote access over Tailscale, through the `homelab-subnet` subnet router (advertises only `10.78.32.25/32`)
 
 ## Stack
 
@@ -32,6 +33,7 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 | Rook-Ceph | v1.21.5 (Ceph 20.2.4) |
 | cert-manager | v1.22.0 |
 | Veeam Kasten | 9.0.13 |
+| Tailscale operator | 1.106.6 |
 
 ## Repo contents
 
@@ -45,6 +47,7 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 | `gateway/` | The shared Gateway, its wildcard certificate and the HTTP-to-HTTPS redirect |
 | `cert-manager/` | Helm values and Let's Encrypt issuers (DNS-01 through Cloudflare) |
 | `rook/` | Helm values for the Rook-Ceph operator and cluster |
+| `tailscale/` | Helm values for the Tailscale operator, and the subnet router for remote access |
 | `kasten/` | Veeam Kasten values; `setup/` (dashboard route, R2 location profile, etcd Blueprint) and `policies/` (backup policies) |
 | `docs/` | Step-by-step guides |
 | `audits/` | Cluster audits, named by date (ISO 8601) |
@@ -58,6 +61,7 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 5. [Install Rook-Ceph](docs/05-install-rook-ceph.md)
 6. [Install cert-manager and the HTTPS Gateway](docs/06-install-cert-manager.md)
 7. [Install Veeam Kasten](docs/07-install-kasten.md)
+8. [Install Tailscale](docs/08-install-tailscale.md)
 
 ## Audits
 

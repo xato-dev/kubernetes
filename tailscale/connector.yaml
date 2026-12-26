@@ -1,0 +1,18 @@
+# A Tailscale subnet router, run by the Tailscale operator as a pod in the
+# tailscale namespace. It lets devices on the tailnet reach the shared
+# Gateway, and so every app under *.home.xato.dev, from anywhere.
+#
+# Only the Gateway's address is advertised, not the node network
+# (10.78.32.0/24), so the tailnet can't reach the nodes' SSH, etcd or
+# kubelet ports. If the Gateway's address changes after a rebuild, change it
+# here too.
+apiVersion: tailscale.com/v1alpha1
+kind: Connector
+metadata:
+  name: homelab-subnet
+spec:
+  hostname: homelab-subnet
+  exitNode: false
+  subnetRouter:
+    advertiseRoutes:
+    - 10.78.32.25/32
