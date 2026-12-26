@@ -1,21 +1,19 @@
 # The object Kasten backs up to trigger etcd-blueprint. It only holds file
 # paths on the control-plane nodes and etcd's address, not the certificates
 # themselves, so it's safe to keep in git.
+#
+# The namespace only exists to hold this Secret, so a policy can back up etcd
+# on its own. The Blueprint's backup pod runs in kasten-io, not here.
 apiVersion: v1
 kind: Namespace
 metadata:
   name: etcd-backup
-  labels:
-    # The backup pod uses the host network and reads files on the host.
-    pod-security.kubernetes.io/enforce: privileged
 ---
 apiVersion: v1
 kind: Secret
 metadata:
   name: etcd-details
   namespace: etcd-backup
-  labels:
-    include: "true"
   annotations:
     kanister.kasten.io/blueprint: etcd-blueprint
 type: Opaque

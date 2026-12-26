@@ -25,7 +25,7 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 | `gateway/` | The shared Gateway, its wildcard certificate and the HTTP-to-HTTPS redirect |
 | `cert-manager/` | Helm values and Let's Encrypt issuers (DNS-01 through Cloudflare) |
 | `rook/` | Helm values for the Rook-Ceph operator and cluster |
-| `kasten/` | Veeam Kasten values, dashboard route, R2 location profile and etcd Blueprint |
+| `kasten/` | Veeam Kasten values; `setup/` (dashboard route, R2 location profile, etcd Blueprint) and `policies/` (backup policies) |
 | `docs/` | Step-by-step guides |
 
 ## Steps

@@ -69,15 +69,26 @@ kubectl -n gateways get certificate
 kubectl -n gateways get gateway main
 ```
 
-## Add a DNS record for each app (Cloudflare)
+## Point each app's name at the Gateway
 
-Each app needs an `A` record pointing at the Gateway's address, set to **DNS only** (not proxied). Cloudflare can't proxy to a private address.
+Each app's name has to resolve to the Gateway's address. The certificate doesn't depend on this: DNS-01 only needs the TXT records cert-manager creates in Cloudflare.
+
+**For testing, this cluster uses `/etc/hosts`** on the machine that opens the dashboard:
+
+```text
+10.78.32.25  kasten.home.xato.dev
+```
+
+**For production, use proper DNS instead,** so every machine finds the apps without editing its own hosts file. Either:
+
+- **Add a DNS record in Cloudflare:** an `A` record pointing at the Gateway's address, set to **DNS only** (not proxied). Cloudflare can't proxy to a private address. The record is public, but the address is private, so the app is still only reachable from the network.
+- **Use a Cloudflare Tunnel (a future step),** for apps that should be reachable from the internet.
 
 | Name | Type | Content |
 | :-- | :-- | :-- |
 | `kasten.home.xato.dev` | `A` | The Gateway's address |
 
-The record is public, but the address is private, so the app is still only reachable from the home network.
+**Kasten stays internal.** It isn't exposed to the internet, through a tunnel or otherwise: anyone who reaches the dashboard can change or delete backups. For access from outside the home network, the plan is Tailscale. It routes to the Gateway's address, and the browser still gets the Gateway's trusted certificate, so access is private and still uses TLS.
 
 ## Check it
 

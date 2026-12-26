@@ -1,12 +1,11 @@
-kind: Policy
+# Backs up etcd every day, through etcd-blueprint. The policy selects the
+# etcd-backup namespace, and backing up the etcd-details Secret in it is what
+# makes Kasten run the Blueprint (see kasten/setup/etcd-details.yaml).
 apiVersion: config.kio.kasten.io/v1alpha1
+kind: Policy
 metadata:
   name: etcd-backup
   namespace: kasten-io
-  uid: b99c1006-2230-422c-8fbf-3406d16a5851
-  resourceVersion: "87959"
-  generation: 2
-  creationTimestamp: 2026-12-26T00:18:09Z
 spec:
   frequency: "@daily"
   retention:
@@ -16,20 +15,14 @@ spec:
     yearly: 7
   selector:
     matchExpressions:
-      - key: k10.kasten.io/appNamespace
-        operator: In
-        values:
-          - etcd-backup
+    - key: k10.kasten.io/appNamespace
+      operator: In
+      values:
+      - etcd-backup
   actions:
-    - action: backup
-      backupParameters:
-        filters: {}
-        profile:
-          name: cloudflare-r2
-          namespace: kasten-io
-  createdBy: kasten-io:k10-dashboard-admin
-  lastModifyHash: 829826839
-status:
-  validation: Success
-  hash: 1724066784
-  specModifiedTime: 2026-12-26T00:18:09Z
+  - action: backup
+    backupParameters:
+      # The location profile the Blueprint uploads the snapshot to.
+      profile:
+        name: cloudflare-r2
+        namespace: kasten-io
