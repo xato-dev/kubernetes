@@ -64,6 +64,15 @@ kubectl get nodes
 kubectl -n kube-system get pods -l k8s-app=kube-dns
 ```
 
+Once all three nodes are `Ready`, restart CoreDNS so its pods spread out, one per node. They were all scheduled on node 1, because it was the only node ready at the time:
+
+```bash
+kubectl -n kube-system rollout restart deployment coredns
+kubectl -n kube-system get pods -l k8s-app=kube-dns -o wide
+```
+
+Run the same restart if the DNS pods ever end up bunched on one node, for example after a node has been down for more than 5 minutes.
+
 Each node should have its own pod range:
 
 ```bash

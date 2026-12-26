@@ -40,6 +40,7 @@ A three-node, highly available Kubernetes cluster on Fedora CoreOS. Every node i
 | `butane/` | Each node's Butane config (`.bu`) and the Ignition file generated from it (`.ign`) |
 | `ha/` | HAProxy and keepalived configs for the API endpoint |
 | `kubeadm/` | kubeadm config for bootstrapping the cluster |
+| `coredns/` | CoreDNS patch (one replica per node) and PodDisruptionBudget |
 | `cilium/` | Helm values, LoadBalancer IP pool and L2 announcement policy for Cilium |
 | `gateway/` | The shared Gateway, its wildcard certificate and the HTTP-to-HTTPS redirect |
 | `cert-manager/` | Helm values and Let's Encrypt issuers (DNS-01 through Cloudflare) |

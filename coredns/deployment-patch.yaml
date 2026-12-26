@@ -1,0 +1,12 @@
+# A patch for the CoreDNS Deployment that kubeadm creates. kubeadm runs 2
+# replicas, so one node always has no DNS pod. This runs 3, one per node,
+# so DNS keeps working when any node is down.
+#
+# kubeadm's CoreDNS already prefers to keep its pods on separate nodes. At
+# bootstrap only node 1 is ready, so they all start there: restart CoreDNS
+# once every node is Ready (see docs/04-install-cilium.md) to spread them.
+#
+# kubeadm may reset the Deployment during `kubeadm upgrade`, so re-apply this
+# after each upgrade.
+spec:
+  replicas: 3

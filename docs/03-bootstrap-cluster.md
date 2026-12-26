@@ -81,6 +81,17 @@ kubectl taint nodes --all node-role.kubernetes.io/control-plane:NoSchedule-
 
 System pods such as Cilium and CoreDNS tolerate the taint, so this only affects your own workloads.
 
+## Run CoreDNS on every node (node 1)
+
+kubeadm runs 2 CoreDNS pods, so one node always has none. Run one on each node instead, so DNS keeps working when any node is down. Then add a PodDisruptionBudget, so draining a node can only take one DNS pod down at a time:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/coredns/deployment-patch.yaml | kubectl -n kube-system patch deployment coredns --patch-file /dev/stdin
+kubectl apply -f https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/coredns/pdb.yaml
+```
+
+The pods stay `Pending` until Cilium is installed, and then spread out in [step 4](04-install-cilium.md). `kubeadm upgrade` may reset the Deployment to 2 replicas, so re-run the patch after each upgrade.
+
 ## Check it
 
 All three nodes should be listed. They show `NotReady` until Cilium is installed in [step 4](04-install-cilium.md).

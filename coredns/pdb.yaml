@@ -1,0 +1,12 @@
+# Keeps at least 2 of the 3 CoreDNS pods running while nodes are drained,
+# so a drain can only take one DNS pod down at a time.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: coredns
+  namespace: kube-system
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      k8s-app: kube-dns
