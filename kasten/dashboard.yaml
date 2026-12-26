@@ -1,0 +1,71 @@
+# Routes https://kasten.home.xato.dev/k10/ to the Kasten dashboard, through
+# the shared Gateway's HTTPS listener. "gateway" in backendRefs is Kasten's
+# own dashboard Service, which is unrelated to Gateway API's Gateway object.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: k10-dashboard
+  namespace: kasten-io
+spec:
+  parentRefs:
+  - name: main
+    namespace: gateways
+    sectionName: https
+  hostnames:
+  - kasten.home.xato.dev
+  rules:
+  # The dashboard is served under /k10/, so send the bare hostname there.
+  - matches:
+    - path:
+        type: Exact
+        value: /
+    filters:
+    - type: RequestRedirect
+      requestRedirect:
+        path:
+          type: ReplaceFullPath
+          replaceFullPath: /k10/
+        statusCode: 302
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /k10/
+    backendRefs:
+    - name: gateway
+      port: 80
+---
+# An account to sign in to the dashboard with. Kasten's docs say an admin
+# needs the k10-admin ClusterRole, plus the k10-ns-admin Role in kasten-io
+# for Kasten's own Secrets and ConfigMaps. Both roles come with Kasten.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: k10-dashboard-admin
+  namespace: kasten-io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: k10-dashboard-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: k10-admin
+subjects:
+- kind: ServiceAccount
+  name: k10-dashboard-admin
+  namespace: kasten-io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k10-dashboard-admin
+  namespace: kasten-io
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k10-ns-admin
+subjects:
+- kind: ServiceAccount
+  name: k10-dashboard-admin
+  namespace: kasten-io

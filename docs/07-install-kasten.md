@@ -1,4 +1,4 @@
-# 6. Install Veeam Kasten
+# 7. Install Veeam Kasten
 
 Veeam Kasten backs up the cluster to a Cloudflare R2 bucket: the apps, their Ceph volumes, and etcd.
 
@@ -9,6 +9,8 @@ Veeam Kasten backs up the cluster to a Cloudflare R2 bucket: the apps, their Cep
 | Namespace | `kasten-io` |
 | Backup location | Cloudflare R2, through [`kasten/r2-profile.yaml`](../kasten/r2-profile.yaml) |
 | etcd Blueprint | [`kasten/etcd-blueprint.yaml`](../kasten/etcd-blueprint.yaml) |
+| Values | [`kasten/values.yaml`](../kasten/values.yaml): token login |
+| Dashboard | `https://kasten.home.xato.dev/`, through the shared Gateway |
 
 ## Before you start
 
@@ -52,11 +54,14 @@ helm repo update
 helm install k10 kasten/k10 \
     --version 9.0.13 \
     --namespace kasten-io \
-    --create-namespace
+    --create-namespace \
+    --values https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/kasten/values.yaml
 kubectl -n kasten-io get pods --watch
 ```
 
 Wait for all the pods to be `Running`.
+
+The values turn on token login. The dashboard is reachable from the network through the Gateway, so without a login anyone who can reach it could change or delete backups.
 
 ## Add the R2 location profile (node 1)
 
@@ -89,11 +94,32 @@ The second file creates the `etcd-backup` namespace and the `etcd-details` Secre
 
 ## Open the dashboard
 
+Add the dashboard's route on the shared Gateway, and an account to sign in with:
+
 ```bash
-kubectl -n kasten-io port-forward service/gateway 8080:80
+kubectl apply -f https://raw.githubusercontent.com/xato-dev/kubernetes/refs/heads/main/kasten/dashboard.yaml
 ```
 
-Open `http://127.0.0.1:8080/k10/#/`.
+- **Route:** the HTTPRoute sends `https://kasten.home.xato.dev/k10/` to Kasten's dashboard Service, and redirects `/` to `/k10/`. That Service is called `gateway`, which is only Kasten's name for it, and unrelated to Gateway API's `Gateway`.
+- **Account:** `k10-dashboard-admin` has the `k10-admin` ClusterRole and the `k10-ns-admin` Role in `kasten-io`, which together give full access to Kasten.
+
+Check the route is attached. It should be `Accepted` and `ResolvedRefs`:
+
+```bash
+kubectl -n kasten-io describe httproute k10-dashboard
+```
+
+Make sure `kasten.home.xato.dev` has a DNS record pointing at the Gateway (see [step 6](06-install-cert-manager.md#add-a-dns-record-for-each-app-cloudflare)).
+
+Create a sign-in token. It's valid for 24 hours, after which you create a new one:
+
+```bash
+kubectl -n kasten-io create token k10-dashboard-admin --duration=24h
+```
+
+Open `https://kasten.home.xato.dev/` and paste the token.
+
+The dashboard has to be on HTTPS. Kasten's login cookie is marked `Secure`, so over plain HTTP the browser throws it away, and the login page keeps coming back.
 
 ## Create the backup policies (dashboard)
 

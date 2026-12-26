@@ -3,7 +3,7 @@
 # region is always "auto".
 #
 # The R2 credentials are in the k10-r2-secret Secret, which is created from
-# the command line so they're never stored in git (see docs/06-install-kasten.md).
+# the command line so they're never stored in git (see docs/07-install-kasten.md).
 apiVersion: config.kio.kasten.io/v1alpha1
 kind: Profile
 metadata:

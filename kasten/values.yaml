@@ -1,0 +1,5 @@
+# The dashboard is reachable through the shared Gateway, so require a login.
+# Sign in with a Kubernetes service account token (see dashboard.yaml).
+auth:
+  tokenAuth:
+    enabled: true
