@@ -1,0 +1,9 @@
+# Install cert-manager's CRDs with the chart, so they upgrade with it.
+crds:
+  enabled: true
+
+# Before asking Let's Encrypt to check a DNS-01 challenge, cert-manager looks
+# the TXT record up itself. Ask Cloudflare's resolvers directly, so the check
+# doesn't wait on caches in the cluster, libvirt or the ISP.
+dns01RecursiveNameservers: "1.1.1.1:53,1.0.0.1:53"
+dns01RecursiveNameserversOnly: true
