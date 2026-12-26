@@ -1,0 +1,66 @@
+# The cluster's shared entry point. Cilium gives it a LoadBalancer IP from
+# the pool in cilium/lb-ipam.yaml and runs Envoy behind it. Apps reach it
+# through their own HTTPRoutes, which can live in any namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gateways
+---
+# One wildcard certificate for every app under home.xato.dev. cert-manager
+# gets it from Let's Encrypt and renews it before it expires.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-home-xato-dev
+  namespace: gateways
+spec:
+  secretName: wildcard-home-xato-dev-tls
+  dnsNames:
+  - "*.home.xato.dev"
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: main
+  namespace: gateways
+spec:
+  gatewayClassName: cilium
+  listeners:
+  # Plain HTTP only redirects to HTTPS (see the route below).
+  - name: http
+    protocol: HTTP
+    port: 80
+    allowedRoutes:
+      namespaces:
+        from: Same
+  # Apps attach to this listener, from any namespace.
+  - name: https
+    protocol: HTTPS
+    port: 443
+    hostname: "*.home.xato.dev"
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - name: wildcard-home-xato-dev-tls
+    allowedRoutes:
+      namespaces:
+        from: All
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: redirect-to-https
+  namespace: gateways
+spec:
+  parentRefs:
+  - name: main
+    sectionName: http
+  rules:
+  - filters:
+    - type: RequestRedirect
+      requestRedirect:
+        scheme: https
+        statusCode: 301
