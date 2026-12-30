@@ -9,7 +9,7 @@ skipPhases:
 apiVersion: kubeadm.k8s.io/v1beta4
 kind: ClusterConfiguration
 # Match the installed kubeadm: check with `kubeadm version -o short`.
-kubernetesVersion: v1.37.4
+kubernetesVersion: v1.36
 # The HA endpoint: keepalived VIP + HAProxy on every node.
 controlPlaneEndpoint: kube-api.compute.internal:8443
 apiServer:
